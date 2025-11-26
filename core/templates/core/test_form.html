@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  {% if test %}Редактировать тест{% else %}Создать тест{% endif %} — Discrete Math EDU
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="mb-4">
+      {% if test %}Редактировать тест{% else %}Создать тест{% endif %}
+    </h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="id_title" class="form-label">Название теста</label>
+        <input
+          type="text" name="title" id="id_title"
+          class="form-control"
+          value="{{ test.title|default:'' }}"
+          required>
+      </div>
+
+      <div class="mb-3">
+        <label for="id_test_type" class="form-label">Тип теста</label>
+        <select
+          name="test_type" id="id_test_type"
+          class="form-select" required>
+          <option value="auto"  {% if test and test.test_type == 'auto'  %}selected{% endif %}>Авто</option>
+          <option value="manual"{% if test and test.test_type == 'manual'%}selected{% endif %}>Ручной</option>
+        </select>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label for="id_max_score" class="form-label">Макс. балл</label>
+          <input
+            type="number" name="max_score" id="id_max_score"
+            class="form-control"
+            min="0"
+            value="{{ test.max_score|default:'' }}"
+            required>
+        </div>
+        <div class="col-md-8">
+          <label for="id_module" class="form-label">Модуль</label>
+          <select
+            name="module_id" id="id_module"
+            class="form-select" required>
+            <option value="">— выберите модуль —</option>
+            {% for mod in modules %}
+              <option
+                value="{{ mod.module_id }}"
+                {% if test and test.module_id == mod.module_id %}selected{% endif %}>
+                {{ mod.course.title }} / {{ mod.title }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-3">
+        <div class="col-md-4">
+          <label for="id_duration" class="form-label">Время (мин)</label>
+          <input
+            type="number" name="duration" id="id_duration"
+            class="form-control"
+            min="0"
+            value="{{ test.duration|default:'' }}">
+        </div>
+        <div class="col-md-4">
+          <label for="id_attempts_allowed" class="form-label">Попыток</label>
+          <input
+            type="number" name="attempts_allowed" id="id_attempts_allowed"
+            class="form-control"
+            min="1"
+            value="{{ test.attempts_allowed|default:1 }}">
+        </div>
+        <div class="col-md-4">
+          <label for="id_passing_score" class="form-label">Проходной балл</label>
+          <input
+            type="number" name="passing_score" id="id_passing_score"
+            class="form-control"
+            min="0"
+            value="{{ test.passing_score|default:'' }}">
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">
+          {% if test %}Сохранить{% else %}Создать{% endif %}
+        </button>
+        <a href="{% url 'test_list' %}" class="btn btn-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

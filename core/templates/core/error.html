@@ -1,0 +1,14 @@
+{# core/templates/core/error.html #}
+{% extends 'base.html' %}
+
+{% block title %}Ошибка — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="alert alert-danger" role="alert">
+    <h4 class="alert-heading">Ошибка</h4>
+    <p>{{ message }}</p>
+  </div>
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">На главную</a>
+</div>
+{% endblock %}

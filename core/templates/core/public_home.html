@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <h1 class="display-6">Discrete Math EDU</h1>
+      <p class="lead">Онлайн-ресурс для изучения дисциплины «Дискретная математика»: курсы, модули, тесты и отслеживание прогресса.</p>
+      <p>
+        <a href="{% url 'public_course_list' %}" class="btn btn-primary me-2">Просмотреть курсы</a>
+        <a href="{% url 'signup' %}" class="btn btn-outline-primary">Регистрация</a>
+      </p>
+    </div>
+    <div class="col-md-4 d-none d-md-block">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Быстрый доступ</h5>
+          <ul class="list-unstyled mb-0">
+            <li><a href="{% url 'public_course_list' %}">Курсы</a></li>
+            <li><a href="{% url 'public_module_list' %}">Модули</a></li>
+            <li><a href="{% url 'public_test_list' %}">Тесты</a></li>
+            <li><a href="{% url 'faq' %}">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured courses -->
+  <section class="mb-5">
+    <h3 class="h5 mb-3">Популярные курсы</h3>
+    <div class="row g-3">
+      {% if courses %}
+        {% for c in courses|slice:":3" %}
+        <div class="col-sm-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ c.title }}</h5>
+              <p class="card-text text-truncate">{{ c.description|default:"Описание отсутствует" }}</p>
+              <p class="small text-muted mb-0">
+                Преподаватель:
+                {% if is_instructor %}
+                  {{ c.instructor.get_full_name }}
+                {% else %}
+                  —
+                {% endif %}
+              </p>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+              <a href="{% url 'public_course_detail' c.course_id %}" class="btn btn-sm btn-primary">Подробнее</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="col-12">
+          <div class="alert alert-info mb-0">Пока нет опубликованных курсов. Проверьте позже.</div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="row">
+    <div class="col-md-6 mb-4">
+      <h4 class="h6">Новые модули</h4>
+      <ul class="list-group">
+        {% if modules %}
+          {% for m in modules|slice:":5" %}
+            <li class="list-group-item d-flex justify-content-between align-items-start">
+              <div>
+                <a href="{% url 'public_module_detail' m.module_id %}">{{ m.title }}</a>
+                <div class="small text-muted">
+                  {% if m.course %}{{ m.course.title }}{% endif %}
+                </div>
+              </div>
+              <small class="text-muted">{{ m.release_date|date:"Y-m-d" }}</small>
+            </li>
+          {% endfor %}
+        {% else %}
+          <li class="list-group-item">Нет модулей</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="col-md-6 mb-4">
+      <h4 class="h6">Скоро — тесты</h4>
+      <div class="list-group">
+        {% if tests %}
+          {% for t in tests|slice:":5" %}
+            <div class="list-group-item">
+              <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1">{{ t.title }}</h5>
+                <small class="text-muted">{{ t.max_score }} баллов</small>
+              </div>
+              <p class="mb-1 small text-muted">
+                {% if t.module %}{{ t.module.title }}{% endif %}
+                {% if t.module and t.module.course %} — {{ t.module.course.title }}{% endif %}
+              </p>
+              <a href="{% url 'public_test_detail' t.test_id %}" class="stretched-link"></a>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="list-group-item">Нет доступных тестов</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

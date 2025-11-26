@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Прогресс студентов — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="h3 mb-3">Прогресс студентов</h1>
+            <p class="text-muted">Отслеживание прогресса студентов на ваших курсах</p>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-primary mb-2">{{ instructor_courses.count }}</div>
+                <div class="text-muted">Мои курсы</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-success mb-2">{{ students_progress|length }}</div>
+                <div class="text-muted">Студентов</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-info mb-2">{{ max_completed_lessons }}</div>
+                <div class="text-muted">Макс. завершено уроков</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-warning mb-2">{{ avg_progress|floatformat:1 }}%</div>
+                <div class="text-muted">Средний прогресс</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Остальная часть шаблона остается без изменений -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Студенты и их прогресс</h5>
+                </div>
+                <div class="card-body">
+                    {% if students_progress %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Студент</th>
+                                    <th>ID</th>
+                                    <th>Курс</th>
+                                    <th>Завершено уроков</th>
+                                    <th>Время обучения</th>
+                                    <th>Дата зачисления</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for progress in students_progress %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ progress.student.user.get_full_name }}</strong>
+                                    </td>
+                                    <td>{{ progress.student.student_id }}</td>
+                                    <td>{{ progress.course.title }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if progress.completed_lessons > 5 %}success{% else %}warning text-dark{% endif %}">
+                                            {{ progress.completed_lessons }}
+                                        </span>
+                                    </td>
+                                    <td>{{ progress.total_time_spent }} мин</td>
+                                    <td>{{ progress.enrollment_date|date:"d.m.Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'student_results' %}" class="btn btn-sm btn-outline-primary">
+                                            Результаты
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted">На ваших курсах пока нет студентов или данные о прогрессе отсутствуют.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Курсы преподавателя -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Мои курсы</h5>
+                </div>
+                <div class="card-body">
+                    {% if instructor_courses %}
+                    <div class="row g-3">
+                        {% for course in instructor_courses %}
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ course.title }}</h6>
+                                    <p class="card-text small text-muted">{{ course.description|truncatechars:100 }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            {{ course.start_date|date:"d.m.Y" }}
+                                        </small>
+                                        <a href="{% url 'public_course_detail' course.course_id %}" class="btn btn-sm btn-outline-primary">
+                                            Подробнее
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">У вас пока нет курсов.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

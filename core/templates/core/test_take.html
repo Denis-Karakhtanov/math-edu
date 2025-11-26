@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if is_preview_mode %}Предпросмотр: {{ test.title }}{% else %}Прохождение теста: {{ test.title }}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="test-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                {% if is_preview_mode %}
+                    <span class="badge bg-warning text-dark me-2">РЕЖИМ ПРЕДПРОСМОТРА</span>
+                {% endif %}
+                {{ test.title }}
+            </h1>
+            {% if is_preview_mode %}
+                <p class="text-muted mb-0">Режим ознакомления для преподавателей и администраторов</p>
+            {% endif %}
+        </div>
+        <div class="test-info">
+            <span class="badge bg-primary">Макс. балл: {{ test.max_score }}</span>
+            {% if test.duration %}
+            <span class="badge bg-warning text-dark">Время: {{ test.duration }} мин.</span>
+            {% endif %}
+            {% if is_preview_mode %}
+            <span class="badge bg-info">Режим предпросмотра</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if is_preview_mode %}
+    <div class="alert alert-info">
+        <h6 class="alert-heading">Режим предпросмотра</h6>
+        <p class="mb-0">
+            Вы просматриваете тест в режиме ознакомления. Ваши ответы не будут сохранены в системе.
+            Нажмите "Завершить предпросмотр" для возврата к странице теста.
+        </p>
+    </div>
+    {% endif %}
+
+    <form method="post" id="testForm">
+        {% csrf_token %}
+        
+        {% for question in questions %}
+        <div class="question-card">
+            <div class="d-flex align-items-start mb-3">
+                <span class="question-number">{{ forloop.counter }}</span>
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">{{ question.text }}</h5>
+                    <small class="text-muted">
+                        Тип: {{ question.get_question_type_display }} | 
+                        Вес: {{ question.weight }} балл{{ question.weight|pluralize:"а,ов" }}
+                    </small>
+                </div>
+            </div>
+            
+            {% if question.question_type == 'multiple_choice' %}
+            <div class="choices">
+                {% with choices=question.get_sample_choices %}
+                    {% for choice in choices %}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" 
+                               name="question_{{ question.question_id }}" 
+                               value="{{ forloop.counter }}" 
+                               id="choice_{{ question.question_id }}_{{ forloop.counter }}"
+                               {% if is_preview_mode %}disabled{% endif %}>
+                        <label class="form-check-label" for="choice_{{ question.question_id }}_{{ forloop.counter }}">
+                            {{ choice }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                {% endwith %}
+            </div>
+            
+            {% elif question.question_type == 'text' %}
+            <div class="form-group">
+                <textarea class="form-control" 
+                          name="question_{{ question.question_id }}" 
+                          rows="4" 
+                          placeholder="Введите ваш ответ..."
+                          {% if is_preview_mode %}disabled{% endif %}></textarea>
+            </div>
+            
+            {% elif question.question_type == 'short_answer' %}
+            <div class="form-group">
+                <input type="text" 
+                       class="form-control" 
+                       name="question_{{ question.question_id }}" 
+                       placeholder="Введите краткий ответ..."
+                       {% if is_preview_mode %}disabled{% endif %}>
+            </div>
+            
+            {% else %}
+            <div class="alert alert-warning">
+                <small>Тип вопроса "{{ question.question_type }}" не поддерживается</small>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="alert alert-warning">
+            <h6>В этом тесте пока нет вопросов</h6>
+            <p class="mb-0">Добавьте вопросы через панель управления тестами.</p>
+        </div>
+        {% endfor %}
+
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'test_detail' test.test_id %}" class="btn btn-secondary">
+                {% if is_preview_mode %}Вернуться к тесту{% else %}Отмена{% endif %}
+            </a>
+            
+            {% if is_preview_mode %}
+            <button type="submit" class="btn btn-info">
+                Завершить предпросмотр
+            </button>
+            {% else %}
+            <button type="submit" class="btn btn-primary">Завершить тест</button>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% if is_preview_mode %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Для предпросмотра автоматически заполняем некоторые ответы для демонстрации
+    const form = document.getElementById('testForm');
+    const inputs = form.querySelectorAll('input[type="radio"], input[type="text"], textarea');
+    
+    inputs.forEach((input, index) => {
+        if (input.type === 'radio' && index % 3 === 0) {
+            input.checked = true;
+        } else if (input.type === 'text') {
+            input.value = 'Пример ответа для предпросмотра';
+        } else if (input.tagName === 'TEXTAREA') {
+            input.value = 'Это пример развернутого ответа в режиме предпросмотра. В реальном тесте студенты будут вводить свои ответы здесь.';
+        }
+    });
+});
+</script>
+{% endif %}
+
+{% endblock %}

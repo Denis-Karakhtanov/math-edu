@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <h1 class="h4 mb-3">Часто задаваемые вопросы</h1>
+
+  <div class="accordion" id="faqAccordion">
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faqHeading1">
+        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
+          Как зарегистрироваться и начать обучение?
+        </button>
+      </h2>
+      <div id="faq1" class="accordion-collapse collapse show" aria-labelledby="faqHeading1" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Получите учетные данные у администратора, затем войдите и запишитесь на курс через его страницу.
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faqHeading2">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+          Что делать если тест не сохранился?
+        </button>
+      </h2>
+      <div id="faq2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Проверьте подключение к сети, затем обратитесь в службу поддержки. Также проверьте раздел "Результаты" — возможно ответ в обработке.
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faqHeading3">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+          Как преподавателю добавить тест?
+        </button>
+      </h2>
+      <div id="faq3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Преподаватели получают доступ к панели управления после регистрации и назначения роли "instructor". В панели доступен раздел "Тесты".
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

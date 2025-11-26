@@ -1,0 +1,20 @@
+from django import template
+
+register = template.Library()
+
+@register.filter
+def subtract(value, arg):
+    """Вычитает arg из value"""
+    return value - arg
+
+@register.filter
+def multiply(value, arg):
+    """Умножает value на arg"""
+    return value * arg
+
+@register.filter
+def divide(value, arg):
+    """Делит value на arg"""
+    if arg == 0:
+        return 0
+    return value / arg

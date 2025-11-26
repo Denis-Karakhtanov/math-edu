@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Панель администратора — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <h2 class="mb-3">Панель администратора</h2>
+    <p class="text-muted">Управление системой и мониторинг активности</p>
+  </div>
+</div>
+
+<!-- Статистика системы -->
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="widget-card">
+      <h5 class="text-muted">Пользователи</h5>
+      <p class="h4"><strong>{{ user_stats.total }}</strong></p>
+      <div class="small text-muted">
+        Админы: {{ user_stats.admins }} | Преподаватели: {{ user_stats.instructors }} | Студенты: {{ user_stats.students }}
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="widget-card">
+      <h5 class="text-muted">Курсы</h5>
+      <p class="h4"><strong>{{ course_stats.total }}</strong></p>
+      <div class="small text-muted">
+        Активные: {{ course_stats.active }}
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="widget-card">
+      <h5 class="text-muted">Тесты</h5>
+      <p class="h4"><strong>{{ test_stats.total }}</strong></p>
+      <div class="small text-muted">
+        Авто: {{ test_stats.auto }} | Ручные: {{ test_stats.manual }}
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="widget-card">
+      <h5 class="text-muted">Отправки</h5>
+      <p class="h4"><strong>{{ submission_stats.total }}</strong></p>
+      <div class="small text-muted">
+        На проверке: {{ submission_stats.pending }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Быстрое управление -->
+  <div class="col-md-6 mb-4">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Быстрое управление</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-grid gap-2">
+          <a href="{% url 'admin:index' %}" class="btn btn-primary">Админ-панель Django</a>
+          <a href="{% url 'user_management' %}" class="btn btn-outline-primary">Управление пользователями</a>
+          <a href="{% url 'course_list' %}" class="btn btn-outline-primary">Все курсы</a>
+          <a href="{% url 'system_reports' %}" class="btn btn-outline-info">Системные отчеты</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Последняя активность -->
+  <div class="col-md-6 mb-4">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Последняя активность</h5>
+      </div>
+      <div class="card-body">
+        {% if recent_activity %}
+          <div class="list-group list-group-flush">
+            {% for activity in recent_activity %}
+            <div class="list-group-item px-0">
+              <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1">{{ activity.action }}</h6>
+                <small class="text-muted">{{ activity.timestamp|timesince }} назад</small>
+              </div>
+              <p class="mb-1 small text-muted">{{ activity.details }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">Активность отсутствует</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Системная информация -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Системная информация</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <h6>Статус системы</h6>
+            <ul class="list-unstyled">
+              <li><span class="badge bg-success">●</span> База данных: Работает</li>
+              <li><span class="badge bg-success">●</span> Медиа-файлы: Доступны</li>
+              <li><span class="badge bg-success">●</span> Кэш: Активен</li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h6>Статистика</h6>
+            <ul class="list-unstyled">
+              <li>Запуск системы: {{ startup_time }}</li>
+              <li>Обработано запросов: {{ request_count }}</li>
+              <li>Среднее время ответа: {{ avg_response_time }}ms</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

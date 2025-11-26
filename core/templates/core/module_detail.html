@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ module.title }} — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+          <h1 class="h4 mb-2">{{ module.title }}</h1>
+          <p class="text-muted mb-3">Курс: <a href="{% url 'public_course_detail' module.course.course_id %}">{{ module.course.title }}</a></p>
+        </div>
+        {% if request.user.is_instructor or request.user.is_admin %}
+        <div class="btn-group">
+          <a href="{% url 'module_edit' module.module_id %}" class="btn btn-sm btn-outline-primary">Редактировать</a>
+          <a href="{% url 'module_delete' module.module_id %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if module.description %}
+        <div class="card mb-4">
+          <div class="card-body">
+            <h5 class="card-title">Описание модуля</h5>
+            <p class="card-text">{{ module.description|linebreaks }}</p>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Информация о модуле -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">Информация о модуле</h5>
+          <div class="row">
+            <div class="col-md-6">
+              <table class="table table-sm table-borderless">
+                <tr>
+                  <td><strong>Позиция:</strong></td>
+                  <td>{{ module.position }}</td>
+                </tr>
+                <tr>
+                  <td><strong>Дата выпуска:</strong></td>
+                  <td>{{ module.release_date|date:"d.m.Y"|default:"Не указана" }}</td>
+                </tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <table class="table table-sm table-borderless">
+                <tr>
+                  <td><strong>Длительность:</strong></td>
+                  <td>{{ module.estimated_duration|default:"Не указана" }} часов</td>
+                </tr>
+                <tr>
+                  <td><strong>Обязательный:</strong></td>
+                  <td>
+                    {% if module.is_mandatory %}
+                      <span class="badge bg-success">Да</span>
+                    {% else %}
+                      <span class="badge bg-secondary">Нет</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Тесты модуля -->
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Тесты модуля</h5>
+          {% if request.user.is_instructor or request.user.is_admin %}
+          <a href="{% url 'test_create' %}?module={{ module.module_id }}" class="btn btn-sm btn-primary">Добавить тест</a>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          {% if module.test_set.all %}
+            <div class="list-group list-group-flush">
+              {% for test in module.test_set.all %}
+              <div class="list-group-item d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <h6 class="mb-1">
+                        <a href="{% url 'test_detail' test.test_id %}" class="text-decoration-none">{{ test.title }}</a>
+                      </h6>
+                      <p class="mb-1 small text-muted">
+                        Тип: {{ test.get_test_type_display }} | Макс. балл: {{ test.max_score }}
+                        {% if test.duration %} | Время: {{ test.duration }} мин.{% endif %}
+                      </p>
+                      {% if test.description %}
+                        <p class="mb-1 small">{{ test.description|truncatechars:100 }}</p>
+                      {% endif %}
+                    </div>
+                    <div class="text-end">
+                      <div class="mb-2">
+                        <span class="badge {% if test.test_type == 'auto' %}bg-success{% else %}bg-warning{% endif %}">
+                          {{ test.get_test_type_display }}
+                        </span>
+                      </div>
+                      {% if request.user.is_student %}
+                        <a href="{% url 'test_take' test.test_id %}" class="btn btn-sm btn-primary">Пройти тест</a>
+                      {% elif request.user.is_instructor or request.user.is_admin %}
+                        <div class="btn-group btn-group-sm">
+                          <a href="{% url 'test_take' test.test_id %}" class="btn btn-outline-info">Предпросмотр</a>
+                          <a href="{% url 'test_edit' test.test_id %}" class="btn btn-outline-secondary">Редактировать</a>
+                        </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-4">
+              <p class="text-muted mb-3">В этом модуле пока нет тестов</p>
+              {% if request.user.is_instructor or request.user.is_admin %}
+                <a href="{% url 'test_create' %}?module={{ module.module_id }}" class="btn btn-primary">Создать первый тест</a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="col-lg-4">
+      <!-- Информация о курсе -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h6 class="card-title">Информация о курсе</h6>
+          <p class="mb-2"><strong>Название:</strong> {{ module.course.title }}</p>
+          <p class="mb-2"><strong>Преподаватель:</strong> {{ module.course.instructor.user.get_full_name }}</p>
+          <p class="mb-2"><strong>Статус:</strong> 
+            <span class="badge 
+              {% if module.course.status == 'active' %}bg-success
+              {% elif module.course.status == 'completed' %}bg-secondary
+              {% elif module.course.status == 'planned' %}bg-info
+              {% else %}bg-warning{% endif %}">
+              {{ module.course.get_status_display }}
+            </span>
+          </p>
+          <p class="mb-0"><strong>Кредиты:</strong> {{ module.course.credits }}</p>
+        </div>
+      </div>
+
+      <!-- Быстрые действия -->
+      {% if request.user.is_instructor or request.user.is_admin %}
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title">Быстрые действия</h6>
+          <div class="d-grid gap-2">
+            <a href="{% url 'test_create' %}?module={{ module.module_id }}" class="btn btn-outline-primary btn-sm">
+              Добавить тест
+            </a>
+            <a href="{% url 'module_edit' module.module_id %}" class="btn btn-outline-secondary btn-sm">
+              Редактировать модуль
+            </a>
+            <a href="{% url 'public_course_detail' module.course.course_id %}" class="btn btn-outline-info btn-sm">
+              Перейти к курсу
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      
+      <!-- Прогресс студента -->
+      {% if request.user.is_student and user_enrolled %}
+      <div class="card mt-4">
+          <div class="card-header">
+              <h5 class="mb-0">Ваш прогресс</h5>
+          </div>
+          <div class="card-body">
+              {% if student_progress %}
+                  <div class="list-group list-group-flush">
+                      {% for test in tests %}
+                          {% with progress=student_progress|get_item:test.test_id %}
+                          <div class="list-group-item d-flex justify-content-between align-items-center">
+                              <span>{{ test.title }}</span>
+                              <div>
+                                  {% if progress.submitted %}
+                                      {% if progress.score is not None %}
+                                          <span class="badge {% if progress.score >= test.passing_score %}bg-success{% else %}bg-warning{% endif %}">
+                                              {{ progress.score }}/{{ test.max_score }}
+                                          </span>
+                                      {% else %}
+                                          <span class="badge bg-info">На проверке</span>
+                                      {% endif %}
+                                  {% else %}
+                                      <span class="badge bg-secondary">Не начат</span>
+                                  {% endif %}
+                              </div>
+                          </div>
+                          {% endwith %}
+                      {% endfor %}
+                  </div>
+              {% else %}
+                  <p class="text-muted mb-0">Вы еще не начали проходить тесты этого модуля.</p>
+              {% endif %}
+          </div>
+      </div>
+      {% endif %}
+      
+      <!-- Статистика для преподавателей -->
+      {% if request.user.is_instructor or request.user.is_admin %}
+      <div class="card mt-4">
+          <div class="card-header">
+              <h5 class="mb-0">Статистика модуля</h5>
+          </div>
+          <div class="card-body">
+              <div class="row">
+                  <div class="col-md-4 text-center">
+                      <div class="h4 text-primary">{{ module_stats.student_count }}</div>
+                      <div class="small text-muted">Студентов на курсе</div>
+                  </div>
+                  <div class="col-md-4 text-center">
+                      <div class="h4 text-success">{{ tests|length }}</div>
+                      <div class="small text-muted">Тестов в модуле</div>
+                  </div>
+                  <div class="col-md-4 text-center">
+                      <div class="h4 text-info">{{ total_questions }}</div>
+                      <div class="small text-muted">Всего вопросов</div>
+                  </div>
+              </div>
+              
+              {% if module_stats.test_stats %}
+              <hr>
+              <h6>Статистика по тестам:</h6>
+              <div class="list-group list-group-flush">
+                  {% for stat in module_stats.test_stats %}
+                  <div class="list-group-item d-flex justify-content-between align-items-center">
+                      <span class="small">{{ stat.title }}</span>
+                      <div>
+                          <span class="badge bg-primary">{{ stat.submissions_count }}/{{ module_stats.student_count }}</span>
+                          <span class="badge bg-success ms-1">{{ stat.graded_count }} проверено</span>
+                      </div>
+                  </div>
+                  {% endfor %}
+              </div>
+              {% endif %}
+          </div>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Обучение: {{ topic.title }} — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Заголовок и прогресс -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'learning_catalog' %}">Обучение</a></li>
+                    <li class="breadcrumb-item active">{{ topic.title }}</li>
+                </ol>
+            </nav>
+            
+            <h1 class="h3 mb-2">{{ topic.title }}</h1>
+            <p class="text-muted mb-4">{{ topic.description }}</p>
+            
+            <!-- Прогресс-бар -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-semibold">Прогресс изучения темы:</span>
+                        <span class="text-muted">{{ completed_lessons }}/{{ total_lessons }} уроков</span>
+                    </div>
+                    
+                    <!-- Новый прогресс-бар с JavaScript -->
+                    <div class="progress-container-topic" 
+                         style="width: 100%; height: 10px; background: #e9ecef; border-radius: 5px; overflow: hidden; position: relative;"
+                         data-progress="{{ progress_percent }}">
+                        <!-- Заполнится JavaScript -->
+                    </div>
+                    
+                    <small class="text-muted mt-2 d-block">
+                        {% if progress_percent == 100 %}
+                            Поздравляем! Вы завершили эту тему!
+                        {% elif progress_percent > 0 %}
+                            Вы изучили {{ progress_percent|floatformat:0 }}% материала
+                        {% else %}
+                            Начните изучение с первого урока
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список уроков -->
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-4">Уроки темы</h4>
+            
+            {% for lesson in lessons %}
+            <div class="card lesson-card mb-3 {% if progress_data and progress_data|get_item:lesson.lesson_id and progress_data|get_item:lesson.lesson_id.completed %}border-success{% endif %}">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-start">
+                                <div class="lesson-icon me-3 mt-1">
+                                    {% if lesson.lesson_type == 'video' %}
+                                    <i class="fas fa-play-circle text-primary fa-lg"></i>
+                                    {% elif lesson.lesson_type == 'interactive' %}
+                                    <i class="fas fa-mouse-pointer text-info fa-lg"></i>
+                                    {% elif lesson.lesson_type == 'practice' %}
+                                    <i class="fas fa-tasks text-warning fa-lg"></i>
+                                    {% else %}
+                                    <i class="fas fa-file-alt text-secondary fa-lg"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h5 class="card-title mb-1">
+                                        Урок {{ forloop.counter }}: {{ lesson.title }}
+                                    </h5>
+                                    <p class="card-text text-muted small mb-2">
+                                        {% if lesson.lesson_type == 'video' %}
+                                        <i class="fas fa-play-circle me-1"></i>Видеоурок
+                                        {% elif lesson.lesson_type == 'interactive' %}
+                                        <i class="fas fa-mouse-pointer me-1"></i>Интерактивный урок
+                                        {% elif lesson.lesson_type == 'practice' %}
+                                        <i class="fas fa-tasks me-1"></i>Практическое занятие
+                                        {% else %}
+                                        <i class="fas fa-file-alt me-1"></i>Текстовый урок
+                                        {% endif %}
+                                        • {{ lesson.duration_minutes }} мин
+                                    </p>
+                                    
+                                    {% if progress_data %}
+                                        {% with progress=progress_data|get_item:lesson.lesson_id %}
+                                        {% if progress %}
+                                            {% if progress.completed %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check me-1"></i>Завершено
+                                            </span>
+                                            <small class="text-muted ms-2">
+                                                {{ progress.completed_at|date:"d.m.Y" }}
+                                            </small>
+                                            {% else %}
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-play me-1"></i>В процессе
+                                            </span>
+                                            <small class="text-muted ms-2">
+                                                {{ progress.time_spent_minutes }} мин изучено
+                                            </small>
+                                            {% endif %}
+                                        {% endif %}
+                                        {% endwith %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 text-end">
+                            <a href="{% url 'lesson_detail' lesson.lesson_id %}" 
+                            class="btn {% if progress_data and progress_data|get_item:lesson.lesson_id and progress_data|get_item:lesson.lesson_id.completed %}btn-outline-success{% else %}btn-primary{% endif %}">
+                                {% if progress_data and progress_data|get_item:lesson.lesson_id and progress_data|get_item:lesson.lesson_id.completed %}
+                                <i class="fas fa-redo me-1"></i>Повторить
+                                {% else %}
+                                <i class="fas fa-play me-1"></i>Начать
+                                {% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="alert alert-info text-center">
+                <h5>Уроки пока не добавлены</h5>
+                <p>Материал находится в разработке.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Навигация -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'learning_catalog' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Вернуться к каталогу
+                </a>
+                
+                {% if progress_percent == 100 %}
+                <div class="alert alert-success mb-0">
+                    <i class="fas fa-trophy me-2"></i>
+                    <strong>Поздравляем!</strong> Вы завершили изучение этой темы!
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.lesson-card {
+    transition: transform 0.2s ease;
+    border-left: 4px solid transparent;
+}
+
+.lesson-card:hover {
+    transform: translateX(4px);
+}
+
+.lesson-card.border-success {
+    border-left-color: #198754;
+}
+
+.lesson-icon {
+    flex-shrink: 0;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Создаем прогресс-бары для страницы темы
+    const progressContainers = document.querySelectorAll('.progress-container-topic');
+    
+    progressContainers.forEach(container => {
+        const progressText = container.getAttribute('data-progress');
+        const progress = parseFloat(progressText);
+        
+        // Определяем цвет на основе прогресса
+        let color;
+        if (progress === 100) {
+            color = '#198754'; // зеленый - 100%
+        } else if (progress >= 75) {
+            color = '#20c997'; // бирюзовый - 75-99%
+        } else if (progress >= 50) {
+            color = '#0dcaf0'; // голубой - 50-74%
+        } else if (progress >= 25) {
+            color = '#ffc107'; // желтый - 25-49%
+        } else if (progress > 0) {
+            color = '#fd7e14'; // оранжевый - 1-24%
+        } else {
+            color = '#6c757d'; // серый - 0%
+        }
+        
+        // Создаем и добавляем прогресс-бар
+        const progressBar = document.createElement('div');
+        progressBar.style.height = '100%';
+        progressBar.style.borderRadius = '5px';
+        progressBar.style.width = progress + '%';
+        progressBar.style.backgroundColor = color;
+        progressBar.style.transition = 'width 0.3s ease';
+        
+        container.appendChild(progressBar);
+    });
+});
+</script>
+{% endblock %}

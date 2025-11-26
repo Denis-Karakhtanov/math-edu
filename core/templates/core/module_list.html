@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Модули — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">Список модулей</h2>
+  {% if user.is_instructor or user.is_admin %}
+    <a href="{% url 'module_create' %}" class="btn btn-primary">Создать модуль</a>
+  {% endif %}
+</div>
+
+{% if modules %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Название</th>
+          <th>Курс</th>
+          <th>Позиция</th>
+          <th>Дата выпуска</th>
+          <th>Длительность (ч)</th>
+          <th>Обязательный</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for module in modules %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ module.title }}</td>
+          <td>{{ module.course.title }}</td>
+          <td>{{ module.position }}</td>
+          <td>{{ module.release_date|date:"Y-m-d" }}</td>
+          <td>{{ module.estimated_duration }}</td>
+          <td>
+            {% if module.is_mandatory %}
+              Да
+            {% else %}
+              Нет
+            {% endif %}
+          </td>
+          <td>
+            {% for test in module.test_set.all %}
+                <a href="{% url 'test_take' test.test_id %}">{{ test.title }} →</a><br>
+            {% endfor %}
+            {% if user.is_instructor or user.is_admin %}
+              <a href="{% url 'module_edit' module.module_id %}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+              <a href="{% url 'module_delete' module.module_id %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p>Модулей пока нет. <a href="{% url 'module_create' %}">Создать первый модуль</a>.</p>
+{% endif %}
+{% endblock %}

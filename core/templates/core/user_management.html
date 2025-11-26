@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление пользователями — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Управление пользователями</h2>
+    <a href="{% url 'create_user' %}" class="btn btn-primary">Создать пользователя</a>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="widget-card">
+            <h5 class="text-muted">Всего пользователей</h5>
+            <p class="h4"><strong>{{ role_stats.total }}</strong></p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="widget-card">
+            <h5 class="text-muted">Студенты</h5>
+            <p class="h4"><strong>{{ role_stats.student }}</strong></p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="widget-card">
+            <h5 class="text-muted">Преподаватели</h5>
+            <p class="h4"><strong>{{ role_stats.instructor }}</strong></p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="widget-card">
+            <h5 class="text-muted">Администраторы</h5>
+            <p class="h4"><strong>{{ role_stats.admin }}</strong></p>
+        </div>
+    </div>
+</div>
+
+<!-- Фильтры и поиск -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="role" class="form-label">Фильтр по роли</label>
+                <select name="role" id="role" class="form-select">
+                    <option value="">Все роли</option>
+                    {% for value, label in ROLE_CHOICES %}
+                        <option value="{{ value }}" {% if role_filter == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="search" class="form-label">Поиск пользователей</label>
+                <input type="text" name="search" id="search" class="form-control" 
+                       placeholder="Поиск по имени, email, логину..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Применить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Таблица пользователей -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Список пользователей</h5>
+    </div>
+    <div class="card-body">
+        {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Логин</th>
+                            <th>Имя</th>
+                            <th>Email</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Дата регистрации</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>
+                                <strong>{{ user.username }}</strong>
+                                {% if user == request.user %}
+                                    <span class="badge bg-info">Вы</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.get_full_name|default:"—" }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if user.role == 'student' %}bg-primary
+                                    {% elif user.role == 'instructor' %}bg-success
+                                    {% elif user.role == 'admin' %}bg-warning text-dark
+                                    {% endif %}">
+                                    {{ user.get_role_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="badge bg-success">Активен</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Неактивен</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.date_joined|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <!-- Смена роли -->
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                type="button" data-bs-toggle="dropdown">
+                                            Роль
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            {% for value, label in ROLE_CHOICES %}
+                                                {% if value != user.role %}
+                                                <li>
+                                                    <form method="post" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="user_id" value="{{ user.id }}">
+                                                        <input type="hidden" name="new_role" value="{{ value }}">
+                                                        <input type="hidden" name="action" value="change_role">
+                                                        <button type="submit" class="dropdown-item">
+                                                            Сделать {{ label|lower }}
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    
+                                    <!-- Активация/деактивация -->
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="user_id" value="{{ user.id }}">
+                                        <input type="hidden" name="action" value="toggle_active">
+                                        <button type="submit" class="btn btn-sm 
+                                            {% if user.is_active %}btn-warning
+                                            {% else %}btn-success{% endif %}">
+                                            {% if user.is_active %}Деактивировать
+                                            {% else %}Активировать{% endif %}
+                                        </button>
+                                    </form>
+                                    
+                                    <!-- Удаление -->
+                                    {% if user != request.user %}
+                                    <form method="post" class="d-inline" 
+                                          onsubmit="return confirm('Удалить пользователя {{ user.username }}?')">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="user_id" value="{{ user.id }}">
+                                        <input type="hidden" name="action" value="delete_user">
+                                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                {% if search_query or role_filter %}
+                    Пользователи по вашему запросу не найдены.
+                {% else %}
+                    В системе пока нет пользователей.
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Модальное окно для создания пользователя -->
+<div class="modal fade" id="createUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Создание пользователя</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Форма будет загружена через AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Обработка модального окна создания пользователя
+    const createUserModal = document.getElementById('createUserModal');
+    if (createUserModal) {
+        createUserModal.addEventListener('show.bs.modal', function() {
+            // Загружаем форму через AJAX
+            fetch('{% url "create_user" %}', {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                createUserModal.querySelector('.modal-body').innerHTML = html;
+            });
+        });
+        
+        // Обработка отправки формы в модальном окне
+        createUserModal.addEventListener('submit', function(e) {
+            if (e.target.id === 'createUserForm') {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                
+                fetch('{% url "create_user" %}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        createUserModal.querySelector('.modal-body').innerHTML = data.form;
+                    }
+                });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

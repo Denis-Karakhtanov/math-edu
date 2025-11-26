@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load math_filters %}
+{% block title %}Системные отчеты — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Системные отчеты</h2>
+                <a href="{% url 'report_create' %}" class="btn btn-primary">Создать отчет</a>
+            </div>
+
+            <!-- Статистика системы -->
+            <div class="row g-4 mb-4">
+                <!-- Пользователи -->
+                <div class="col-md-3">
+                    <div class="widget-card">
+                        <h5 class="text-muted">Пользователи</h5>
+                        <p class="h4"><strong>{{ total_users }}</strong></p>
+                        <div class="small text-muted">
+                            Студентов: {{ total_students }} | Преподавателей: {{ total_instructors }} | Админов: {{ total_admins }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Курсы -->
+                <div class="col-md-3">
+                    <div class="widget-card">
+                        <h5 class="text-muted">Курсы</h5>
+                        <p class="h4"><strong>{{ total_courses }}</strong></p>
+                        <div class="small text-muted">
+                            Активных: {{ active_courses }} | Модулей: {{ total_modules }} | Тестов: {{ total_tests }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Активность -->
+                <div class="col-md-3">
+                    <div class="widget-card">
+                        <h5 class="text-muted">Активность</h5>
+                        <p class="h4"><strong>{{ total_submissions }}</strong></p>
+                        <div class="small text-muted">
+                            На проверке: {{ pending_submissions }} | Проверено: {{ graded_submissions }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Отчеты -->
+                <div class="col-md-3">
+                    <div class="widget-card">
+                        <h5 class="text-muted">Отчеты</h5>
+                        <p class="h4"><strong>{{ total_reports }}</strong></p>
+                        <div class="small text-muted">
+                            За сегодня: {{ today_reports }} | PDF: {{ pdf_reports }} | Excel: {{ excel_reports }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Детальная статистика -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Детальная статистика системы</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Распределение пользователей по ролям</h6>
+                                    <div class="progress mb-2" style="height: 25px;">
+                                        <div class="progress-bar bg-primary" style="width: {% widthratio total_students total_users 100 %}%">
+                                            Студенты ({{ total_students }})
+                                        </div>
+                                        <div class="progress-bar bg-success" style="width: {% widthratio total_instructors total_users 100 %}%">
+                                            Преподаватели ({{ total_instructors }})
+                                        </div>
+                                        <div class="progress-bar bg-warning" style="width: {% widthratio total_admins total_users 100 %}%">
+                                            Админы ({{ total_admins }})
+                                        </div>
+                                    </div>
+                                    
+                                    <h6 class="mt-4">Статусы курсов</h6>
+                                    <div class="progress mb-2" style="height: 25px;">
+                                        <div class="progress-bar bg-success" style="width: {% widthratio active_courses total_courses 100 %}%">
+                                            Активные ({{ active_courses }})
+                                        </div>
+                                        <div class="progress-bar bg-secondary" style="width: {% widthratio total_courses|subtract:active_courses total_courses 100 %}%">
+                                            Неактивные ({{ total_courses|subtract:active_courses }})
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Статусы отправленных работ</h6>
+                                    <div class="progress mb-2" style="height: 25px;">
+                                        <div class="progress-bar bg-warning" style="width: {% widthratio pending_submissions total_submissions 100 %}%">
+                                            На проверке ({{ pending_submissions }})
+                                        </div>
+                                        <div class="progress-bar bg-success" style="width: {% widthratio graded_submissions total_submissions 100 %}%">
+                                            Проверено ({{ graded_submissions }})
+                                        </div>
+                                    </div>
+                                    
+                                    <h6 class="mt-4">Форматы отчетов</h6>
+                                    <div class="progress mb-2" style="height: 25px;">
+                                        <div class="progress-bar bg-danger" style="width: {% widthratio pdf_reports total_reports 100 %}%">
+                                            PDF ({{ pdf_reports }})
+                                        </div>
+                                        <div class="progress-bar bg-success" style="width: {% widthratio excel_reports total_reports 100 %}%">
+                                            Excel ({{ excel_reports }})
+                                        </div>
+                                        <div class="progress-bar bg-info" style="width: {% widthratio total_reports|subtract:pdf_reports|subtract:excel_reports total_reports 100 %}%">
+                                            Другие ({{ total_reports|subtract:pdf_reports|subtract:excel_reports }})
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Быстрые отчеты -->
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Быстрые отчеты</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'report_create' %}?report_type=system" class="btn btn-outline-primary text-start">
+                                    <i class="fas fa-chart-bar me-2"></i>Общий системный отчет
+                                </a>
+                                <a href="{% url 'report_create' %}?report_type=course" class="btn btn-outline-primary text-start">
+                                    <i class="fas fa-book me-2"></i>Отчет по всем курсам
+                                </a>
+                                <a href="{% url 'report_create' %}?report_type=student" class="btn btn-outline-primary text-start">
+                                    <i class="fas fa-users me-2"></i>Отчет по успеваемости студентов
+                                </a>
+                                <a href="{% url 'report_create' %}?report_type=test" class="btn btn-outline-primary text-start">
+                                    <i class="fas fa-question-circle me-2"></i>Статистика по тестам
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Последние отчеты -->
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Последние отчеты</h5>
+                            <a href="{% url 'report_list' %}" class="btn btn-sm btn-outline-primary">Все отчеты</a>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_reports %}
+                                <div class="list-group list-group-flush">
+                                    {% for report in recent_reports %}
+                                    <div class="list-group-item px-0">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1">{{ report.title }}</h6>
+                                            <small class="text-muted">{{ report.generated_at|timesince }} назад</small>
+                                        </div>
+                                        <p class="mb-1 small text-muted">
+                                            Тип: {{ report.get_report_type_display }} | 
+                                            Формат: {{ report.get_format_display }} |
+                                            Автор: {{ report.generated_by.get_full_name }}
+                                        </p>
+                                        {% if report.file_path %}
+                                            <a href="{% url 'report_download' report.report_id %}" class="btn btn-sm btn-success">
+                                                <i class="fas fa-download"></i> Скачать
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">Отчеты отсутствуют</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

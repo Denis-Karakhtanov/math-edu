@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Статистика обучения — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="h3 mb-3">Системная статистика обучения</h1>
+            <p class="text-muted">Общая статистика по системе обучения дискретной математике</p>
+        </div>
+    </div>
+
+    <!-- Общая статистика -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-primary mb-2">{{ total_students }}</div>
+                <div class="text-muted">Студентов</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-success mb-2">{{ total_topics }}</div>
+                <div class="text-muted">Тем обучения</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-info mb-2">{{ total_lessons }}</div>
+                <div class="text-muted">Уроков</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-warning mb-2">{{ total_completed_lessons }}</div>
+                <div class="text-muted">Завершено уроков</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика по темам -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Статистика по темам обучения</h5>
+                </div>
+                <div class="card-body">
+                    {% if topics_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Тема</th>
+                                    <th>Уроков</th>
+                                    <th>Завершено</th>
+                                    <th>Процент завершения</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in topics_stats %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ stat.topic.title }}</strong>
+                                    </td>
+                                    <td>{{ stat.total_lessons }}</td>
+                                    <td>{{ stat.completed_count }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar 
+                                                {% if stat.completion_rate > 50 %}bg-success
+                                                {% elif stat.completion_rate > 20 %}bg-warning
+                                                {% else %}bg-danger{% endif %}" 
+                                                role="progressbar" 
+                                                style="width: {{ stat.completion_rate }}%"
+                                                aria-valuenow="{{ stat.completion_rate }}" 
+                                                aria-valuemin="0" 
+                                                aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">{{ stat.completion_rate|floatformat:1 }}%</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if stat.topic.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {% if stat.topic.is_active %}Активна{% else %}Неактивна{% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted">Статистика по темам отсутствует.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Быстрые действия -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Управление обучением</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <a href="{% url 'learning_catalog' %}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-graduation-cap me-2"></i>Каталог обучения
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <!-- <a href="/admin/core/learningtopic/" class="btn btn-outline-success w-100"> -->
+                            <a href="#" class="btn btn-outline-success w-100">
+                                <i class="fas fa-cog me-2"></i>Управление темами - СКОРО
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <!-- <a href="/admin/core/lesson/" class="btn btn-outline-info w-100"> -->
+                            <a href="#" class="btn btn-outline-info w-100">
+                                <i class="fas fa-book me-2"></i>Управление уроками - СКОРО
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

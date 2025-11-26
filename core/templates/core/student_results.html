@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои результаты — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0">Мои результаты</h1>
+  </div>
+
+  {% if results %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Тест</th>
+            <th>Курс</th>
+            <th>Балл</th>
+            <th>Макс. балл</th>
+            <th>Проходной балл</th>
+            <th>Статус</th>
+            <th>Дата оценки</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in results %}
+          <tr>
+            <td>{{ result.submission.test.title }}</td>
+            <td>
+              {% if result.submission.test.module.course %}
+                {{ result.submission.test.module.course.title }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td>
+              <span class="fw-bold {% if result.score >= result.submission.test.passing_score %}text-success{% else %}text-danger{% endif %}">
+                {{ result.score }}
+              </span>
+            </td>
+            <td>{{ result.submission.test.max_score }}</td>
+            <td>{{ result.submission.test.passing_score }}</td>
+            <td>
+              {% if result.score >= result.submission.test.passing_score %}
+                <span class="badge bg-success">Сдан</span>
+              {% else %}
+                <span class="badge bg-danger">Не сдан</span>
+              {% endif %}
+            </td>
+            <td>{{ result.graded_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center">
+      <h5>Результаты отсутствуют</h5>
+      <p>У вас пока нет оцененных тестов.</p>
+      <a href="{% url 'student_tests' %}" class="btn btn-primary">Пройти тесты</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

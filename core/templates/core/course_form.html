@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title|default:"Создать курс" }} — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h2 class="mb-4">
+      {% if course %}Редактировать курс{% else %}Создать курс{% endif %}
+    </h2>
+    
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      
+      <div class="mb-3">
+        <label for="id_title" class="form-label">Название курса *</label>
+        <input
+          type="text"
+          name="title"
+          id="id_title"
+          class="form-control"
+          value="{{ course.title|default:'' }}"
+          required>
+      </div>
+      
+      <div class="mb-3">
+        <label for="id_description" class="form-label">Описание</label>
+        <textarea
+          name="description"
+          id="id_description"
+          class="form-control"
+          rows="3">{{ course.description|default:'' }}</textarea>
+      </div>
+      
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="id_start_date" class="form-label">Дата начала *</label>
+          <input
+            type="date"
+            name="start_date"
+            id="id_start_date"
+            class="form-control"
+            value="{{ course.start_date|date:'Y-m-d'|default:'' }}"
+            required>
+        </div>
+        <div class="col-md-6">
+          <label for="id_end_date" class="form-label">Дата окончания</label>
+          <input
+            type="date"
+            name="end_date"
+            id="id_end_date"
+            class="form-control"
+            value="{{ course.end_date|date:'Y-m-d'|default:'' }}">
+        </div>
+      </div>
+      
+      <div class="row g-3 mt-3">
+        <div class="col-md-6">
+          <label for="id_credits" class="form-label">Кредиты *</label>
+          <input
+            type="number"
+            name="credits"
+            id="id_credits"
+            class="form-control"
+            min="1"
+            value="{{ course.credits|default:'' }}"
+            required>
+        </div>
+        <div class="col-md-6">
+          <label for="id_instructor" class="form-label">Преподаватель *</label>
+          <select
+            name="instructor_id"
+            id="id_instructor"
+            class="form-select"
+            required>
+            <option value="">— выберите преподавателя —</option>
+            {% for instructor in instructors %}
+              <option
+                value="{{ instructor.instructor_id }}"
+                {% if course and course.instructor.instructor_id == instructor.instructor_id %}selected{% endif %}>
+                {{ instructor.user.get_full_name }} ({{ instructor.instructor_id }})
+              </option>
+            {% empty %}
+              <option value="">Нет доступных преподавателей</option>
+            {% endfor %}
+          </select>
+          {% if not instructors %}
+          <div class="form-text text-warning">
+            Нет доступных преподавателей. Сначала создайте учетные записи преподавателей.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      
+      <div class="mb-3 mt-3">
+        <label for="id_status" class="form-label">Статус *</label>
+        <select
+          name="status"
+          id="id_status"
+          class="form-select"
+          required>
+          <option value="active" {% if course and course.status == 'active' %}selected{% endif %}>Активен</option>
+          <option value="inactive" {% if course and course.status == 'inactive' %}selected{% endif %}>Неактивен</option>
+          <option value="completed" {% if course and course.status == 'completed' %}selected{% endif %}>Завершен</option>
+          <option value="planned" {% if course and course.status == 'planned' %}selected{% endif %}>Планируется</option>
+        </select>
+      </div>
+      
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          {% if course %}Сохранить изменения{% else %}Создать курс{% endif %}
+        </button>
+        <a href="{% url 'course_list' %}" class="btn btn-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог обучения — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="h3 mb-3">Обучение по дискретной математике</h1>
+            <p class="lead">Изучайте дискретную математику шаг за шагом. От основ к сложным концепциям.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for topic in topics %}
+        <div class="col-lg-6">
+            <div class="card h-100 learning-topic-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="card-title">{{ topic.title }}</h5>
+                        <span class="badge bg-primary">{{ topic.lessons.count }} уроков</span>
+                    </div>
+                    
+                    <p class="card-text text-muted mb-3">{{ topic.description }}</p>
+                    
+                    <div class="lesson-preview mb-3">
+                        <small class="text-muted">Содержание:</small>
+                        <ul class="list-unstyled mt-2">
+                            {% for lesson in topic.lessons.all|slice:":3" %}
+                            <li class="small">
+                                <i class="fas fa-{% if lesson.lesson_type == 'video' %}play-circle{% else %}file-alt{% endif %} me-2 text-muted"></i>
+                                {{ lesson.title }}
+                            </li>
+                            {% endfor %}
+                            {% if topic.lessons.count > 3 %}
+                            <li class="small text-muted">... и еще {{ topic.lessons.count|add:"-3" }} уроков</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            {{ topic.estimated_hours }} ч.
+                        </small>
+                        
+                        {% if user.is_authenticated %}
+                        <div class="progress flex-grow-1 mx-3" style="height: 6px;">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: 0%;"
+                                 data-topic-id="{{ topic.topic_id }}">
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <a href="{% url 'learning_topic_detail' topic.topic_id %}" 
+                           class="btn btn-outline-primary btn-sm">
+                            Начать обучение
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <h5>Темы обучения пока не добавлены</h5>
+                <p>Раздел находится в разработке. Проверьте позже.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if user.is_authenticated and user.is_student %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Рекомендуемый путь обучения</h5>
+                    <p class="card-text text-muted">
+                        Для лучшего понимания материала рекомендуем изучать темы последовательно:
+                    </p>
+                    <ol>
+                        <li><strong>Основы дискретной математики</strong> - базовые понятия и термины</li>
+                        <li><strong>Теория множеств</strong> - операции над множествами, отношения</li>
+                        <li><strong>Комбинаторика</strong> - перестановки, сочетания, размещения</li>
+                        <li><strong>Теория графов</strong> - виды графов, алгоритмы обхода</li>
+                        <li><strong>Булева алгебра</strong> - логические операции и функции</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.learning-topic-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #e9ecef;
+}
+
+.learning-topic-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.lesson-preview {
+    max-height: 120px;
+    overflow: hidden;
+}
+</style>
+{% endblock %}

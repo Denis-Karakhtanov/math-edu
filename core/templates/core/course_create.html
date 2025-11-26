@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Создать курс — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="mb-4">Создание курса</h2>
+    <form method="post">
+      {% csrf_token %}
+      <!-- TODO: поля формы -->
+      <div class="mb-3">
+        <label for="id_title" class="form-label">Название курса</label>
+        <input type="text" name="title" id="id_title" class="form-control">
+      </div>
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+      <a href="{% url 'course_list' %}" class="btn btn-secondary">Отмена</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

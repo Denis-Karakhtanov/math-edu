@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{{ module.title }} — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="row">
+    <div class="col-lg-8">
+      <h1 class="h4">{{ module.title }}</h1>
+      <p class="text-muted">Курс: 
+        <a href="{% url 'public_course_detail' module.course.course_id %}">
+          {{ module.course.title }}
+        </a>
+      </p>
+      <p>{{ module.description|linebreaks }}</p>
+
+      <h5 class="mt-4">Тесты модуля</h5>
+      {% if module.test_set.all %}
+        <ul class="list-group">
+          {% for t in module.test_set.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-start">
+              <div>
+                {% if not user.is_authenticated %}
+                  <a href="{% url 'public_test_detail' t.test_id %}">{{ t.title }}</a>
+                {% else %}
+                  <a href="{% url 'test_detail' t.test_id %}">{{ t.title }}</a>
+                {% endif %}
+                <div class="small text-muted">{{ t.test_type|capfirst }} — макс. балл: {{ t.max_score }}</div>
+              </div>
+              <small class="text-muted">{{ t.duration|default:"—" }} мин</small>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted">Тесты не добавлены.</p>
+      {% endif %}
+    </div>
+    <aside class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6 class="card-title">Сведения</h6>
+          <p class="small text-muted mb-0">Позиция: {{ module.position }}</p>
+          <p class="small text-muted">Дата релиза: {{ module.release_date|date:"Y-m-d" }}</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

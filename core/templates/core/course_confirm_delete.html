@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Удалить курс — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="mb-4 text-danger">Удалить курс</h2>
+    <p>Вы уверены, что хотите удалить курс <strong>{{ course.title }}</strong>?</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-danger">Удалить</button>
+        <a href="{% url 'course_list' %}" class="btn btn-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

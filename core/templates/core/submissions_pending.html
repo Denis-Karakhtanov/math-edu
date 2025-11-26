@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Проверка ответов — Discrete Math EDU{% endblock %}
+
+{% block head_extra %}
+  <script src="{% static 'js/grade_modal.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4">Ответы на ручную проверку</h2>
+
+  {% if submissions %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle table-fullwidth">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 5%">#</th>
+            <th style="width: 10%">Студент</th>
+            <th style="width: 15%">Тест</th>
+            <th style="width: 55%">Ответ</th>
+            <th style="width: 15%">Действие</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sub in submissions %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ sub.student.user.get_full_name }}</td>
+            <td>{{ sub.test.title }}</td>
+            <td>
+              <pre class="mb-0 answer-pre">{{ sub.answer_data }}</pre>
+            </td>
+            <td>
+              <button
+                class="btn btn-sm btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#gradeModal"
+                data-submission="{{ sub.submission_id }}"
+                data-answer='{{ sub.answer_data|escapejs }}'
+                data-maxscore="{{ sub.test.max_score }}"
+              >
+                Проверить
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Нет ответов, ожидающих ручной проверки.</p>
+  {% endif %}
+</div>
+
+{# --- Модальное окно проверки --- #}
+<div class="modal fade" id="gradeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" id="gradeForm">
+      {% csrf_token %}
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Проверка ответа</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Ответ студента</label>
+            <pre id="answerText" class="border bg-light p-2"></pre>
+          </div>
+          <div class="mb-3">
+            <label for="id_score" class="form-label">Баллы (до <span id="maxScoreDisplay"></span>)</label>
+            <input
+              type="number"
+              name="score"
+              id="id_score"
+              class="form-control"
+              min="0"
+              required
+            >
+          </div>
+          <div class="mb-3">
+            <label for="id_feedback" class="form-label">Комментарий</label>
+            <textarea
+              name="feedback"
+              id="id_feedback"
+              class="form-control"
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Отправить оценку</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Результаты — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">Список результатов</h2>
+  <a href="{% url 'result_create' %}" class="btn btn-primary">Создать результат</a>
+</div>
+
+{% if results %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Студент</th>
+          <th>Тест</th>
+          <th>Балл</th>
+          <th>Преподаватель</th>
+          <th>Дата оценки</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ r.submission.student.get_full_name }}</td>
+          <td>{{ r.submission.test.title }}</td>
+          <td>{{ r.score }}</td>
+          <td>{{ r.instructor.get_full_name }}</td>
+          <td>{{ r.graded_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            <a href="{% url 'result_edit' r.result_id %}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+            <a href="{% url 'result_delete' r.result_id %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p>Результатов пока нет. <a href="{% url 'result_create' %}">Создать первый результат</a>.</p>
+{% endif %}
+{% endblock %}

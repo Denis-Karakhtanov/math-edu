@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель управления — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-md-6 text-center">
+    <h2 class="mb-4">Добро пожаловать, {{ user.get_full_name }}!</h2>
+    <p class="text-muted mb-4">Ваша роль: 
+      {% if user.is_student %}
+        <span class="badge bg-primary">Студент</span>
+      {% elif user.is_instructor %}
+        <span class="badge bg-success">Преподаватель</span>
+      {% elif user.is_admin %}
+        <span class="badge bg-warning text-dark">Администратор</span>
+      {% else %}
+        <span class="badge bg-secondary">Не определена</span>
+      {% endif %}
+    </p>
+    
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Быстрый доступ</h5>
+        <div class="d-grid gap-2">
+          <a href="{% url 'public_course_list' %}" class="btn btn-primary">Просмотреть курсы</a>
+          <a href="{% url 'public_test_list' %}" class="btn btn-outline-primary">Доступные тесты</a>
+          {% if user.is_instructor or user.is_admin %}
+            <a href="{% url 'course_create' %}" class="btn btn-success">Создать курс</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

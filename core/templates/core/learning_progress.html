@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой прогресс обучения — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="h3 mb-3">Мой прогресс обучения</h1>
+            <p class="text-muted">Отслеживайте ваше продвижение в изучении дискретной математики</p>
+        </div>
+    </div>
+
+    <!-- Общая статистика -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-primary mb-2">{{ completed_lessons }}</div>
+                <div class="text-muted">Завершено уроков</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-success mb-2">{{ total_lessons }}</div>
+                <div class="text-muted">Всего уроков</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-info mb-2">{{ total_time_spent }}</div>
+                <div class="text-muted">Минут изучения</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget-card text-center">
+                <div class="h2 text-warning mb-2">
+                    {{ overall_progress|floatformat:0 }}%
+                </div>
+                <div class="text-muted">Общий прогресс</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Прогресс по темам -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Прогресс по темам</h5>
+                </div>
+                <div class="card-body">
+                    {% for topic_progress in topics_progress %}
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">
+                                <a href="{% url 'learning_topic_detail' topic_progress.topic.topic_id %}" 
+                                   class="text-decoration-none">
+                                    {{ topic_progress.topic.title }}
+                                </a>
+                            </h6>
+                            <span class="text-muted small">
+                                {{ topic_progress.completed }}/{{ topic_progress.total }} уроков
+                                ({{ topic_progress.progress|floatformat:1 }}%)
+                            </span>
+                        </div>
+                        
+                        <!-- Прогресс-бар -->
+                        <div class="progress-container" 
+                             style="width: 100%; height: 10px; background: #e9ecef; border-radius: 5px; overflow: hidden; position: relative;"
+                             data-progress="{{ topic_progress.progress }}">
+                            <!-- Пустой контейнер, заполнится JavaScript -->
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <small class="text-muted">
+                                {% if topic_progress.progress == 100 %}
+                                Тема завершена!
+                                {% elif topic_progress.progress > 0 %}
+                                Изучено {{ topic_progress.progress|floatformat:1 }}%
+                                {% else %}
+                                Не начато
+                                {% endif %}
+                            </small>
+                            <small class="text-muted">
+                                {{ topic_progress.topic.estimated_hours }} ч.
+                            </small>
+                        </div>
+                    </div>
+                    {% if not forloop.last %}<hr>{% endif %}
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <p class="text-muted">У вас пока нет прогресса по темам.</p>
+                        <a href="{% url 'learning_catalog' %}" class="btn btn-primary">
+                            Начать обучение
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Создаем прогресс-бары с правильными цветами
+    const progressContainers = document.querySelectorAll('.progress-container');
+    
+    progressContainers.forEach(container => {
+        const progressText = container.getAttribute('data-progress');
+        const progress = parseFloat(progressText);
+        
+        // Определяем цвет на основе прогресса
+        let color;
+        if (progress === 100) {
+            color = '#198754'; // зеленый - 100%
+        } else if (progress >= 75) {
+            color = '#20c997'; // бирюзовый - 75-99%
+        } else if (progress >= 50) {
+            color = '#0dcaf0'; // голубой - 50-74%
+        } else if (progress >= 25) {
+            color = '#ffc107'; // желтый - 25-49%
+        } else if (progress > 0) {
+            color = '#fd7e14'; // оранжевый - 1-24%
+        } else {
+            color = '#6c757d'; // серый - 0%
+        }
+        
+        // Создаем и добавляем прогресс-бар
+        const progressBar = document.createElement('div');
+        progressBar.style.height = '100%';
+        progressBar.style.borderRadius = '5px';
+        progressBar.style.width = progress + '%';
+        progressBar.style.backgroundColor = color;
+        progressBar.style.transition = 'width 0.3s ease';
+        
+        container.appendChild(progressBar);
+    });
+});
+</script>
+
+<style>
+/* Дополнительные стили для плавности */
+.progress-container {
+    transition: all 0.3s ease;
+}
+</style>
+{% endblock %}

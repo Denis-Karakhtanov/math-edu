@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load math_filters %}
+{% block title %}Создание отчета — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">Создание отчета</h2>
+            
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="report_type" class="form-label">Тип отчета *</label>
+                                <select name="report_type" id="report_type" class="form-select" required onchange="updateForm()">
+                                    <option value="">— выберите тип отчета —</option>
+                                    <option value="course">Отчет по курсу</option>
+                                    <option value="student">Отчет по студенту</option>
+                                    <option value="test">Отчет по тесту</option>
+                                    <option value="system">Системный отчет</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="format" class="form-label">Формат *</label>
+                                <select name="format" id="format" class="form-select" required>
+                                    <option value="">— выберите формат —</option>
+                                    <option value="pdf">PDF документ</option>
+                                    <option value="xlsx">Excel таблица</option>
+                                    <option value="docx">Word документ</option>
+                                    <option value="csv">CSV файл</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Динамические поля -->
+                            <div class="col-12" id="course_field" style="display: none;">
+                                <label for="course_id" class="form-label">Курс</label>
+                                <select name="course_id" id="course_id" class="form-select">
+                                    <option value="">— выберите курс —</option>
+                                    {% for course in courses %}
+                                    <option value="{{ course.course_id }}">{{ course.title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-12" id="student_field" style="display: none;">
+                                <label for="student_id" class="form-label">Студент</label>
+                                <select name="student_id" id="student_id" class="form-select">
+                                    <option value="">— выберите студента —</option>
+                                    {% for student in students %}
+                                    <option value="{{ student.student_id }}">{{ student.user.get_full_name }} ({{ student.student_id }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-12" id="test_field" style="display: none;">
+                                <label for="test_id" class="form-label">Тест</label>
+                                <select name="test_id" id="test_id" class="form-select">
+                                    <option value="">— выберите тест —</option>
+                                    {% for test in tests %}
+                                    <option value="{{ test.test_id }}">{{ test.title }} ({{ test.module.course.title }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">Создать отчет</button>
+                            <a href="{% url 'report_list' %}" class="btn btn-secondary">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateForm() {
+    const reportType = document.getElementById('report_type').value;
+    
+    // Скрываем все поля
+    document.getElementById('course_field').style.display = 'none';
+    document.getElementById('student_field').style.display = 'none';
+    document.getElementById('test_field').style.display = 'none';
+    
+    // Показываем нужные поля
+    if (reportType === 'course') {
+        document.getElementById('course_field').style.display = 'block';
+    } else if (reportType === 'student') {
+        document.getElementById('student_field').style.display = 'block';
+    } else if (reportType === 'test') {
+        document.getElementById('test_field').style.display = 'block';
+    }
+}
+</script>
+{% endblock %}

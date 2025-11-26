@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="row">
+    <div class="col-lg-8">
+      <h1 class="h4 mb-2">{{ course.title }}</h1>
+
+      <p class="text-muted mb-3">
+        <strong>Преподаватель:</strong>
+        {% if course.instructor %}
+          {{ course.instructor.get_full_name }}
+        {% else %}
+          —
+        {% endif %}
+      </p>
+
+      {% if course.description %}
+        <div class="mb-4">{{ course.description|linebreaks }}</div>
+      {% endif %}
+
+      <dl class="row mb-4">
+        <dt class="col-sm-3">Период</dt>
+        <dd class="col-sm-9">
+          {% if course.start_date %}{{ course.start_date|date:"Y-m-d" }}{% else %}—{% endif %}
+          —
+          {% if course.end_date %}{{ course.end_date|date:"Y-m-d" }}{% else %}—{% endif %}
+        </dd>
+
+        <dt class="col-sm-3">Кредиты</dt>
+        <dd class="col-sm-9">{{ course.credits|default:"—" }}</dd>
+
+        <dt class="col-sm-3">Статус</dt>
+        <dd class="col-sm-9">{{ course.status|capfirst }}</dd>
+      </dl>
+
+      <div class="d-flex gap-2 mb-4">
+        {% if user.is_student %}
+          <a href="{% url 'student_courses' %}" class="btn btn-outline-secondary">← К списку курсов</a>
+        {% else %}
+          <a href="{% url 'public_course_list' %}" class="btn btn-outline-secondary">← К списку курсов</a>
+        {% endif %}
+        {% if is_instructor %}
+          <a href="{% url 'course_edit' course.course_id %}" class="btn btn-sm btn-outline-primary">Редактировать курс</a>
+        {% endif %}
+        <a href="{% url 'public_module_list' %}?course={{ course.course_id }}" class="btn btn-primary">Модули курса</a>
+      </div>
+
+      <h5 class="mb-3">Модули курса</h5>
+      {% with modules=course.module_set.all %}
+        {% if modules %}
+          <div class="list-group mb-4">
+            {% for m in modules %}
+              <div class="list-group-item d-flex justify-content-between align-items-start">
+                <div>
+                  <a href="{% url 'public_module_detail' m.module_id %}" class="fw-semibold">{{ m.title }}</a>
+                  {% if m.description %}
+                    <div class="small text-muted">{{ m.description|truncatechars:140 }}</div>
+                  {% endif %}
+                </div>
+                <div class="text-end small text-muted">
+                  {% if m.release_date %}{{ m.release_date|date:"Y-m-d" }}{% else %}—{% endif %}
+                  <div>{{ m.estimated_duration|default:"—" }} ч.</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="alert alert-info">Модули для этого курса ещё не добавлены.</div>
+        {% endif %}
+      {% endwith %}
+
+      <h5 class="mb-3">Тесты курса</h5>
+      {% if tests %}
+        <ul class="list-unstyled mb-4">
+          {% for t in tests %}
+            <li class="py-2 border-bottom d-flex justify-content-between align-items-center">
+              <div>
+                <a href="{% url 'public_test_detail' t.test_id %}" class="fw-semibold">{{ t.title }}</a>
+                <div class="small text-muted">
+                  {% if t.module %}{{ t.module.title }}{% endif %}
+                  {% if t.module and t.module.course %} · {{ t.module.course.title }}{% endif %}
+                </div>
+              </div>
+              <div class="text-end">
+                <span class="small text-muted me-3">{{ t.test_type|capfirst }} · макс. {{ t.max_score }}</span>
+                <a href="{% url 'public_test_detail' t.test_id %}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="alert alert-secondary">Тесты для этого курса пока не опубликованы.</div>
+      {% endif %}
+
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h6 class="card-title">Краткая информация</h6>
+          <p class="mb-1"><strong>Преподаватель:</strong>
+            {% if course.instructor %}{{ course.instructor.get_full_name }}{% else %}—{% endif %}</p>
+          <p class="mb-1"><strong>Статус:</strong> {{ course.status|capfirst }}</p>
+          <p class="mb-1"><strong>Кредиты:</strong> {{ course.credits|default:"—" }}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title">Контакты</h6>
+          {% if is_instructor %}
+            <p class="mb-0 small text-muted">Email: <a href="mailto:{{ course.instructor.email }}">{{ course.instructor.email }}</a></p>
+          {% else %}
+            <p class="mb-0 small text-muted">Контактные данные отсутствуют.</p>
+          {% endif %}
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+</div>
+{% endblock %}
