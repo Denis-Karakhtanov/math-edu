@@ -1,0 +1,19 @@
+{% load static %}
+
+<header class="container-fluid border-dashed header">
+  <div class="row">
+    <div class="col-3">
+      <a class="navbar-brand px-4" href="{% url 'public_home' %}">
+          <img src="{% static 'img/logo-muiv-red.svg' %}" alt="Логотип МУИВ" height="90" class="d-inline-block align-text-top">
+      </a>
+    </div>
+    <div class="col-9">
+      {% if title %}
+        <h1 class="h3 text-center">Discrete Math EDU — {{ title }}</h1>
+      {% else %}
+        <h1 class="h3 text-center">Discrete Math EDU}</h1>
+      {% endif %}
+    </div>
+  </div>
+</header>
+  

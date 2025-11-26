@@ -1,0 +1,268 @@
+{% load group_tags %}
+
+<nav class="col-md-3 col-lg-3 d-md-block sidebar collapse show">
+  <div class="position-sticky pt-3">
+  {% if user.is_authenticated %}
+    <!-- Блок пользователя -->
+    <div class="px-3 mb-4">
+      <div class="user-info-card p-3">
+        <h6 class="mb-1">{{ user.get_full_name|default:user.username }}</h6>
+        <small class="text-muted">
+          {% if user.is_student %}
+            <span class="badge bg-primary">Студент</span>
+          {% elif user.is_instructor %}
+            <span class="badge bg-success">Преподаватель</span>
+          {% elif user.is_admin %}
+            <span class="badge bg-warning text-dark">Администратор</span>
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <!-- Личный кабинет -->
+    <h6 class="text-uppercase small px-3 mb-2 text-muted">Личный кабинет</h6>
+    <ul class="nav flex-column mb-3">
+      
+      <!-- Для всех авторизованных -->
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'dashboard' %}active{% endif %}" 
+           href="{% url 'dashboard' %}">
+          Панель управления
+        </a>
+      </li>
+      <li class="nav-item">
+          <a class="nav-link {% if active_section == 'learning' %}active{% endif %}" 
+             href="{% url 'learning_catalog' %}">
+              <i class="fas fa-graduation-cap me-1"></i>
+              Обучение
+          </a>
+      </li>
+
+      <!-- Только для студентов -->
+      {% if user.is_student %}
+      <li class="nav-item">
+          <a class="nav-link {% if active_section == 'progress' %}active{% endif %}" 
+             href="{% url 'learning_progress' %}">
+              <i class="fas fa-chart-line me-1"></i>Мой прогресс
+          </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'my_courses' %}active{% endif %}" 
+          href="{% url 'student_courses' %}">
+          Мои курсы
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'my_tests' %}active{% endif %}" 
+          href="{% url 'student_tests' %}">
+          Доступные тесты
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'my_results' %}active{% endif %}" 
+          href="{% url 'student_results' %}">
+          Мои результаты
+        </a>
+      </li>
+      {% endif %}
+
+      <!-- Для преподавателей -->
+      {% if user.is_instructor %}
+        <li class="nav-item mb-1">
+          <a class="nav-link {% if active_section == 'my_courses_teaching' %}active{% endif %}" 
+             href="{% url 'instructor_courses' %}">
+            Мои курсы
+          </a>
+        </li>
+        <li class="nav-item mb-1">
+          <a class="nav-link {% if active_section == 'submissions' %}active{% endif %}" 
+             href="{% url 'submissions_pending' %}">
+            Проверка работ
+            {% if submissions_pending_count %}
+              <span class="badge bg-danger ms-2">{{ submissions_pending_count }}</span>
+            {% endif %}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if active_section == 'progress' %}active{% endif %}" 
+             href="{% url 'learning_progress' %}">
+              <i class="fas fa-chart-bar me-1"></i>
+              Прогресс студентов
+          </a>
+        </li>
+      {% endif %}
+
+      <!-- Для администраторов -->
+      {% if user.is_admin %}
+        <li class="nav-item mb-1">
+          <a class="nav-link {% if active_section == 'all_courses' %}active{% endif %}" 
+             href="{% url 'course_list' %}">
+            Все курсы
+          </a>
+        </li>
+        <li class="nav-item mb-1">
+          <a class="nav-link {% if active_section == 'submissions' %}active{% endif %}" 
+             href="{% url 'submissions_pending' %}">
+            Проверка работ
+            {% if submissions_pending_count %}
+              <span class="badge bg-danger ms-2">{{ submissions_pending_count }}</span>
+            {% endif %}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if active_section == 'progress' %}active{% endif %}" 
+             href="{% url 'learning_progress' %}">
+              <i class="fas fa-chart-bar me-1"></i>
+              Статистика
+          </a>
+        </li>
+      {% endif %}
+
+    </ul>
+  {% endif %}
+
+    <hr class="my-2">
+
+    <!-- Управление контентом (преподаватели и админы) -->
+    {% if user.is_instructor or user.is_admin %}
+      <h6 class="text-uppercase small px-3 mb-2 text-muted">Управление контентом</h6>
+      <ul class="nav flex-column mb-3">
+        {% if user.is_admin %}
+          <li class="nav-item mb-1">
+            <a class="nav-link {% if active_section == 'course_management' %}active{% endif %}" 
+               href="{% url 'course_list' %}">
+              Управление курсами
+            </a>
+          </li>
+        {% endif %}
+        
+        <li class="nav-item mb-1">
+          <a class="nav-link {% if active_section == 'module_management' %}active{% endif %}" 
+             href="{% url 'module_list' %}">
+            Управление модулями
+          </a>
+        </li>
+        <li class="nav-item mb-1">
+          <a class="nav-link {% if active_section == 'test_management' %}active{% endif %}" 
+             href="{% url 'test_list' %}">
+            Управление тестами
+          </a>
+        </li>
+        <li class="nav-item mb-1">
+          <a class="nav-link {% if active_section == 'report_management' %}active{% endif %}" 
+             href="{% url 'report_list' %}">
+            Отчетность
+          </a>
+        </li>
+      </ul>
+    {% endif %}
+
+    <!-- Администрирование (только для админов) -->
+    {% if user.is_admin %}
+      <h6 class="text-uppercase small px-3 mb-2 text-muted">Администрирование</h6>
+      <ul class="nav flex-column mb-3">
+        <li class="nav-item mb-1">
+          <a class="nav-link {% if active_section == 'user_management' %}active{% endif %}" 
+             href="{% url 'user_management' %}">
+            Управление пользователями
+          </a>
+        </li>
+        <li class="nav-item mb-1">
+          <a class="nav-link {% if active_section == 'system_reports' %}active{% endif %}" 
+             href="{% url 'system_reports' %}">
+            Системные отчеты
+          </a>
+        </li>
+        <li class="nav-item mb-1">
+          <a class="nav-link" href="/admin/" target="_blank">
+            Админ-панель Django
+          </a>
+        </li>
+      </ul>
+      <hr class="my-2">
+    {% endif %}
+
+    <!-- Общие разделы для всех -->
+    <h6 class="text-uppercase small px-3 mb-2 text-muted">Общее</h6>
+    <ul class="nav flex-column mb-3">
+      {% if not user.is_authenticated %}
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'public_home' %}active{% endif %}" 
+           href="{% url 'public_home' %}">
+          Главная
+        </a>
+      </li>
+      {% endif %}
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'about' %}active{% endif %}" 
+           href="{% url 'about' %}">
+          О проекте
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'contact' %}active{% endif %}" 
+           href="{% url 'contact' %}">
+          Контакты
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'faq' %}active{% endif %}" 
+           href="{% url 'faq' %}">
+          FAQ
+        </a>
+      </li>  
+      {% if not user.is_authenticated %}    
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'public_courses' %}active{% endif %}" 
+           href="{% url 'public_course_list' %}">
+          Все курсы
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link {% if active_section == 'public_tests' %}active{% endif %}" 
+           href="{% url 'public_test_list' %}">
+          Все тесты
+        </a>
+      </li>
+      {% endif %}
+      
+      <li class="nav-item mb-1">
+        {% if not user.is_authenticated %}
+          <a class="nav-link {% if active_section == 'public_modules' %}active{% endif %}" href="{% url 'public_module_list' %}">
+        {% else %}
+          <a class="nav-link {% if active_section == 'public_modules' %}active{% endif %}" href="{% url 'module_list' %}">
+        {% endif %}
+          Модули
+        </a>
+      </li>
+    </ul>
+
+    <hr class="my-2">
+
+    <!-- Быстрые ссылки -->
+    <h6 class="text-uppercase small px-3 mb-2 text-muted">Быстрые ссылки</h6>
+    <ul class="nav flex-column">
+      {% if user.is_authenticated %}
+        <li class="nav-item mb-1">
+          <a class="nav-link" href="{% url 'password_change' %}">Сменить пароль</a>
+        </li>
+        <li class="nav-item">
+          <form method="post" action="{% url 'logout' %}" class="nav-link p-0">
+            {% csrf_token %}
+            <button type="submit" class="nav-link btn btn-link p-0 text-start w-100">
+              Выход
+            </button>
+          </form>
+        </li>
+      {% else %}
+        <li class="nav-item mb-1">
+          <a class="nav-link" href="{% url 'login' %}">Вход</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'signup' %}">Регистрация</a>
+        </li>
+      {% endif %}
+    </ul>
+
+  </div>
+</nav>

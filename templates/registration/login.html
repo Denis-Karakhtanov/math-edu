@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Вход — Discrete Math EDU{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-md-4">
+    <h2 class="mb-4 text-center">Вход</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="id_username" class="form-label">Имя пользователя</label>
+        <input type="text" name="username" autofocus required
+               class="form-control" id="id_username">
+      </div>
+      <div class="mb-3">
+        <label for="id_password" class="form-label">Пароль</label>
+        <input type="password" name="password" required
+               class="form-control" id="id_password">
+      </div>
+      <div class="d-grid mb-3">
+        <button type="submit" class="btn btn-primary">Войти</button>
+      </div>
+      <p class="text-center mb-0">
+        Нет аккаунта? <a href="{% url 'signup' %}">Зарегистрироваться</a>
+      </p>
+    </form>
+  </div>
+</div>
+{% endblock %}
